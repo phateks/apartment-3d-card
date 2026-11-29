@@ -13,7 +13,8 @@ jobs:
           node-version: 20
       - run: npm install --no-audit --no-fund
       - run: npm test
-      - name: HACS validation
+      - name: HACS validation (public repos only)
+        if: ${{ !github.event.repository.private }}
         uses: hacs/action@main
         with:
           category: plugin
