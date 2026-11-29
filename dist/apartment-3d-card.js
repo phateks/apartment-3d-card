@@ -1,7 +1,7 @@
 /* apartment-3d-card — model 3D al apartamentului, legat de Home Assistant.
  * Scena rulează într-un iframe (scene.html, same-origin), cardul îi trimite stările și execută comenzile primite.
  * Editor vizual inclus; chip-uri și carduri proprii sub titlu; merge în view-uri panel, masonry și secțiuni. */
-const A3D_VERSION = '1.6.0';
+const A3D_VERSION = '1.6.1';
 const A3D_BASE = (() => {
   try { return new URL('.', import.meta.url).href; } catch (e) { return '/local/apartment-3d-card/'; }
 })();
