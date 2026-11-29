@@ -1,0 +1,46 @@
+# Everything is optional — the card ships with defaults for this apartment.
+# The visual editor writes the same keys.
+type: custom:apartment-3d-card
+title: Apartament
+# height: 75vh          # panel/masonry; in a Sections view the card fills its cell
+# north_offset: 0       # degrees, turns the sun around the model
+entities:
+  living: ""            # light between sofa and TV (in progress)
+  ambient: ""           # living ambient lights (in progress)
+  kitchen: ""           # light between island and counter (in progress)
+  dining: ""            # light over the dining table (in progress)
+  counter: light.kitchen_light
+  hall: switch.hallway_light
+  bath: ""
+  bed1: light.evi_light
+  desk: light.desk_light_mosfet_led
+  bed2: light.bedroom_lamp
+  bedside: switch.bed_light
+  fan: fan.bedroom_lamp
+  tv_living: media_player.samsung_the_frame_55
+  tv_bed2: media_player.samsung_6_series_43
+wake:
+  tv_living: button.living_tv
+  tv_bed2: button.bedroom_wake_on_lan_f8_3f_51_20_f1_9c
+temperatures:
+  living: sensor.livingroom_thermo_temperature
+  hall: sensor.hallway_thermo_temperature
+  bed1: sensor.evi_thermo_temperature
+  bed2: sensor.dorm_thermo_temperature
+humidity:
+  living: sensor.livingroom_thermo_humidity
+  hall: sensor.hallway_thermo_humidity
+  bed1: sensor.evi_thermo_humidity
+  bed2: sensor.dorm_thermo_humidity
+windows:
+  bed1: binary_sensor.evi_window_contact
+  bed2: binary_sensor.dorm_window_contact
+# hide_chips: [power]
+chips:
+  - entity: sensor.dorm_thermo_temperature
+    name: dormitor
+    icon: mdi:bed
+cards:
+  - type: tile
+    entity: fan.bedroom_lamp
+cards_width: 340px

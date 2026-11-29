@@ -1,0 +1,3 @@
+* text=auto eol=lf
+dist/three.min.js -diff linguist-vendored
+dist/OrbitControls.js linguist-vendored

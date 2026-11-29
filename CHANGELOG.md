@@ -1,0 +1,32 @@
+# Changelog
+
+Add a `## vX.Y.Z` section here before running the Release workflow; it becomes the release notes.
+
+## v1.6.0
+- Visual editor: assign every light, fan and TV, room temperature/humidity, window sensors, Wake-on-LAN buttons and header sensors from a form.
+- Your own chips under the title (entity, icon, label, tap: details / toggle / navigate / none); built-in chips can be hidden one by one.
+- Any Lovelace cards under the chips (`cards:` in YAML, width via `cards_width`).
+- Sections (grid) view support: full-width by default and fills the cell; `height` still works everywhere.
+
+## v1.5.1
+- Bedroom TV powers on via its Wake-on-LAN button.
+
+## v1.5.0
+- Bedroom 2: ceiling lamp and ceiling fan are separate objects, each with its own tap target.
+- Stricter tap zones: tapping a wall acts on the room on the visible side; ambiguous wall tops do nothing.
+- Ceiling lamps in hall, bathroom and bedrooms are directly tappable.
+
+## v1.4.0
+- Day/night button removed: light, shadows and sky follow the real sun position and the weather (clouds, rain and snow particles).
+- Status chips under the title: weather, indoor average, lights on (with "turn all off"), boiler, power and energy today.
+- Configurable title.
+
+## v1.3.0
+- Lights no longer leak through walls: shadow-casting spots, room-clipped light pools, directional desk/bedside/TV light.
+
+## v1.2.x
+- Both TVs bound to Home Assistant; power on through Wake-on-LAN when the TV can't be turned on directly.
+- Boiler opens the EBusD-ClasONE card, the electrical panel opens the Energy-Flow card.
+
+## v1.0.0 – v1.1.0
+- Realistic 3D apartment (walnut parquet, tiled bathroom, furniture), tap objects to toggle, long-press for the room panel, temperature and humidity per room.
