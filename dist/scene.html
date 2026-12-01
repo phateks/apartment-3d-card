@@ -357,6 +357,35 @@ B(cx2-.48,zt2+.03,cx2+.48,zt2+.07,1.0,.56,blackM);B(cx2-.47,zt2+.07,cx2+.47,zt2+
 radiator('rad_bed1','Calorifer dormitor 1',w1c,1.0);radiator('rad_bed2','Calorifer dormitor 2',w2c,1.0);
 aircon('ac_living','AC living','z0',W/2,T/2,2.1);aircon('ac_bed2','AC dormitor 2','zL',cx2,L-T/2,1.95);
 
+/* ---------- Rack 10" de 4U pe perete (living, între TV și ușă, sus): UCG Ultra, USW Ultra, mini PC ---------- */
+(function(){const U=.04445,RW=.254,OW=.312,DEP=.30,H4=4*U+.02,g=new THREE.Group(),y0=1.86,zc=ENT-.33;
+ const rb=(w,h,d,mat,x,y,z,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y-H4/2,z);m.castShadow=!(o&&o.cast===false);m.receiveShadow=true;g.add(m);return m};
+ const led=(c,i)=>{const m=M({c,e:c,r:.3});m.emissiveIntensity=i||1.6;return m};
+ const port=(x,px,py,s,l)=>{x.fillStyle='#1a1b1d';x.fillRect(px,py,s,s*.82);x.fillStyle='#050506';x.fillRect(px+s*.12,py+s*.12,s*.76,s*.58);x.fillRect(px+s*.32,py+s*.62,s*.36,s*.14);x.fillStyle='#c9a227';for(let i=0;i<8;i++)x.fillRect(px+s*.16+i*s*.088,py+s*.14,s*.05,s*.12);if(l){x.fillStyle=l;x.fillRect(px+s*.05,py+s*.86,s*.22,s*.09);x.fillStyle='#3fb950';x.fillRect(px+s*.73,py+s*.86,s*.22,s*.09)}};
+ const st=M({c:'#2b2e33',r:.5,m:.45}),st2=M({c:'#34383d',r:.5,m:.4}),silver=M({c:'#e9eaec',r:.32,m:.15});
+ rb(OW,.012,DEP,st,0,H4-.006,0);rb(OW,.012,DEP,st,0,.006,0);
+ [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b])=>rb(.02,H4,.02,st,a*(OW/2-.01),H4/2,b*(DEP/2-.012)));
+ const vent=cv(256,256,(x,w,h)=>{x.fillStyle='#2b2e33';x.fillRect(0,0,w,h);x.fillStyle='#0b0c0d';for(let r=0;r<10;r++)for(let c=0;c<4;c++)x.fillRect(30+c*52,28+r*21,34,8)});
+ [-1,1].forEach(a=>rb(.003,H4-.004,DEP-.03,M({map:vent,r:.5,m:.45}),a*(OW/2-.002),H4/2,0));
+ rb(OW-.04,H4-.03,.006,st2,0,H4/2,-DEP/2+.003);
+ const fz=DEP/2-.026;
+ const plate=(slot,u,cut)=>{const t=cv(1024,Math.round(180*u),(x,w,h)=>{x.fillStyle='#202225';x.fillRect(0,0,w,h);x.fillStyle='#0b0c0d';x.fillRect(w/2-cut,h/2-62*u,cut*2,124*u)});rb(OW-.006,U*u-.002,.003,M({map:t,r:.5,m:.35}),0,.012+U*(slot+u/2),fz)};
+ const ucgY=.012+U*3.5;plate(3,1,300);rb(.142,.03,.128,silver,0,ucgY,fz+.003-.064);
+ const ucgF=cv(512,110,(x,w,h)=>{x.fillStyle='#eceef0';x.fillRect(0,0,w,h);x.fillStyle='#0c0e12';x.fillRect(22,22,84,62);x.fillStyle='#5fb0ff';x.font='bold 16px sans-serif';x.fillText('UCG',36,50);x.fillStyle='#9fd0ff';x.font='13px sans-serif';x.fillText('Online',34,72);for(let i=0;i<5;i++)port(x,150+i*68,24,58,i<3?'#f2b43b':null)});
+ rb(.142,.03,.002,M({map:ucgF,r:.35}),0,ucgY,fz+.0035,{cast:false});rb(.004,.004,.001,led('#7ec8ff'),.064,ucgY+.011,fz+.005,{cast:false});
+ const swY=.012+U*2.5;plate(2,1,330);rb(.165,.03,.118,silver,0,swY,fz+.003-.059);
+ const swF=cv(600,110,(x,w,h)=>{x.fillStyle='#eceef0';x.fillRect(0,0,w,h);for(let i=0;i<8;i++)port(x,18+i*66,24,58,i<5?(i===0?'#4aa3ff':'#f2b43b'):null);x.fillStyle='#bfc3c8';x.fillRect(w-46,40,26,26)});
+ rb(.165,.03,.002,M({map:swF,r:.35}),0,swY,fz+.0035,{cast:false});rb(.004,.004,.001,led('#7ec8ff'),-.078,swY+.011,fz+.005,{cast:false});
+ rb(RW+.02,.003,DEP-.06,st2,0,.016,-.01);
+ const t2=cv(1024,360,(x,w,h)=>{x.fillStyle='#202225';x.fillRect(0,0,w,h);x.fillStyle='#0b0c0d';x.fillRect(80,30,w-160,h-60)});rb(OW-.006,U*2-.002,.003,M({map:t2,r:.5,m:.35}),0,.012+U,fz);
+ const pcY=.036;rb(.182,.036,.178,M({c:'#232528',r:.4,m:.3}),0,pcY,fz+.003-.089);
+ const pcF=cv(600,120,(x,w,h)=>{x.fillStyle='#26282b';x.fillRect(0,0,w,h);x.fillStyle='#1a1b1d';for(let r=0;r<4;r++)for(let c=0;c<26;c++)x.fillRect(240+c*13,18+r*22,7,12);x.fillStyle='#0d0d0e';x.fillRect(30,40,46,22);x.fillRect(90,40,46,22);x.fillStyle='#2c6fd6';x.fillRect(34,46,38,10);x.fillRect(94,46,38,10);x.fillStyle='#0d0d0e';x.beginPath();x.arc(170,52,9,0,7);x.fill();x.strokeStyle='#bfc3c8';x.lineWidth=3;x.beginPath();x.arc(w-50,58,16,0,7);x.stroke()});
+ rb(.182,.036,.002,M({map:pcF,r:.45}),0,pcY,fz+.0035,{cast:false});rb(.008,.008,.001,led('#ffffff',1.2),.182/2-.017,pcY,fz+.005,{cast:false});
+ const ux=i=>-.071+(179+i*68)/512*.142,sx=i=>-.0825+(47+i*66)/600*.165;
+ const cab=(x1,y1,x2,y2,col)=>{const V=(a,b,c)=>new THREE.Vector3(a,b-H4/2,c),c=new THREE.CatmullRomCurve3([V(x1,y1,fz+.006),V(x1,y1-.005,fz+.03),V((x1+x2)/2,(y1+y2)/2,fz+.045),V(x2,y2+.005,fz+.03),V(x2,y2,fz+.006)]);const m=new THREE.Mesh(new THREE.TubeGeometry(c,24,.0028,8),M({c:col,r:.55}));m.castShadow=true;g.add(m)};
+ cab(ux(0),ucgY+.002,sx(0),swY+.002,'#3b82f6');cab(ux(1),ucgY+.002,sx(1),swY+.002,'#e5e7eb');cab(ux(2),ucgY+.002,sx(2),swY+.002,'#e5e7eb');
+ g.rotation.y=Math.PI/2;g.position.copy(P(T/2+DEP/2,y0+H4/2,zc));S.add(g);reg('x0',g,y0,y0+H4)})();
+
 /* ---------- Tablou electric (peretele de la intrare, spre hol) + petice de perete ---------- */
 const pz=(ENT+.9+LIV)/2;
 B(T/2,pz-.32,T/2+.02,pz+.32,HI,.95,wallMats,{cast:false});
@@ -380,6 +409,7 @@ proxy({dev:'ambient',need:'z0'},new THREE.BoxGeometry(5.2,.5,.3),P(W/2,1.85,.2))
 proxy({dev:'tv_living'},new THREE.BoxGeometry(.35,.9,1.4),P(T/2+.2,1.2,tc));
 proxy({dev:'tv_bed2'},new THREE.BoxGeometry(1.1,.75,.3),P(cx2,1.28,zt2+.12));
 proxy({pop:'boiler'},new THREE.BoxGeometry(.5,.85,.55),P(bxi-.2,1.7,bzc));
+proxy({pop:'rack',need:'x0'},new THREE.BoxGeometry(.34,.23,.36),P(T/2+.15,1.86+.099,ENT-.33));
 proxy({pop:'panel'},new THREE.BoxGeometry(.3,.7,.55),P(T/2+.1,1.72,pz));
 
 /* ---------- Lumină naturală: zi calmă, noapte mai deschisă ---------- */
@@ -536,7 +566,7 @@ addEventListener('pointermove',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd
 addEventListener('pointerup',e=>{if(!pd)return;clearTimeout(pd.timer);const q=pd;pd=null;if(q.long||performance.now()-q.t>450)return;
  const h=pick(q.x,q.y);if(!h)return;
  if(h.clim){openClim(h.clim);return}
- if(h.pop){hostSeen?send({type:'popup',id:h.pop}):toast(h.pop==='boiler'?'Centrală termică':'Tablou electric');return}
+ if(h.pop){hostSeen?send({type:'popup',id:h.pop}):toast({boiler:'Centrală termică',panel:'Tablou electric',rack:'Rack homelab'}[h.pop]||h.pop);return}
  if(h.dev)toggle(ROOMS[h.dev]);else if(h.zone)tapZone(h.zone)});
 R.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 

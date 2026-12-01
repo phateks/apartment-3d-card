@@ -43,6 +43,7 @@ const A3D_DEFAULTS = {
   wake: { tv_living: 'button.living_tv', tv_bed2: 'button.bedroom_wake_on_lan_f8_3f_51_20_f1_9c' },
   boiler: { flow: 'sensor.ebusd_boiler_lwt_temp', flame: 'binary_sensor.ebusd_boiler_flame_active', power: 'sensor.ebusd_boiler_flame_power_kw' },
   popups: {
+    rack: { type: 'custom:homelab-stats-card', entity: 'sensor.homelab_check_homelab_status', blocks: 2, height: 290 },
     boiler: {
       type: 'custom:ebusd-clasone-card', title: 'ARISTON',
       status_entity: 'sensor.ebusd_boiler_boiler_status', ch_switch_entity: 'switch.ebusd_boiler_heating_status',

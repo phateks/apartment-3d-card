@@ -2,6 +2,10 @@
 
 Add a `## vX.Y.Z` section here before running the Release workflow; it becomes the release notes.
 
+## v1.7.1
+- 10" 4U wall rack in the living (between the TV and the entrance door, up high) with UCG Ultra, USW Ultra and the mini PC; tapping it opens the homelab-stats card (`popups.rack`).
+- Popups: the close button sits above the card instead of covering its controls.
+
 ## v1.7.0
 - Radiators under the boiler and under the bedroom windows: they turn a soft brick red while the room is calling for heat (visible by day and by night, without lighting the floor).
 - Air conditioners on the living ambient-light wall and above the bed in bedroom 2: a light blue tint and a glowing vent while running.
