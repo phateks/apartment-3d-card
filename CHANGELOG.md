@@ -2,6 +2,10 @@
 
 Add a `## vX.Y.Z` section here before running the Release workflow; it becomes the release notes.
 
+## v1.7.3
+- Boiler popup now uses the same ebusd-clasone-card config as the Dacia dashboard (offset control, slope, connection status were missing or pointed at an old entity).
+- Editor: new "Carduri deschise la atingere" and "Carduri pentru calorifere și AC" sections, where each popup card config can be pasted as YAML; only cards that differ from the defaults are saved.
+
 ## v1.7.1
 - 10" 4U wall rack in the living (between the TV and the entrance door, up high) with UCG Ultra, USW Ultra and the mini PC; tapping it opens the homelab-stats card (`popups.rack`).
 - Popups: the close button sits above the card instead of covering its controls.

@@ -47,16 +47,15 @@ const A3D_DEFAULTS = {
     boiler: {
       type: 'custom:ebusd-clasone-card', title: 'ARISTON',
       status_entity: 'sensor.ebusd_boiler_boiler_status', ch_switch_entity: 'switch.ebusd_boiler_heating_status',
-      thermoreg_entity: 'switch.heating_ebusd_boiler_thermoregulation_switch', flame_power_entity: 'sensor.ebusd_boiler_flame_power_kw',
-      flow_temp_entity: 'sensor.ebusd_boiler_lwt_temp', flow_temp_label: 'Tur', return_temp_entity: 'sensor.ebusd_boiler_ewt_temp', return_temp_label: 'Retur',
-      outdoor_temp_label: 'Ext Temp', pressure_label: 'Pressure', offset_entity: 'number.ariston_heating_flow_offset_1',
-      offset_min: -14, offset_max: 14, offset_step: 2, dhw_setpoint_display_entity: 'sensor.ebusd_boiler_dhw_current_target_temp',
-      dhw_min: 38, ch_setpoint_entity: 'number.ebusd_boiler_z1_heat_setpoint_set', ch_min: 38,
-      pressure_entity: 'sensor.ebusd_boiler_boiler_pressure', outdoor_temp_entity: 'sensor.ebusd_boiler_ext_temp',
-      dhw_setpoint_entity: 'number.dhw_setpoint', dhw_max: 50, dhw_step: 2,
-      computed_setpoint_entity: 'sensor.heating_ebusd_boiler_ch_flow_setpoint', ch_setpoint_display_entity: 'sensor.heating_ebusd_boiler_ch_flow_setpoint',
-      ch_max: 58, ch_step: 2, consumption_decimals: 2, dhw_consumption_entity: 'sensor.gaz_acm_azi', ch_consumption_entity: 'sensor.gaz_incalzire_azi',
-      offset_label: 'OFFSET THERMO', flame_glow: true,
+      flame_power_entity: 'sensor.ebusd_boiler_flame_power_kw', flow_temp_entity: 'sensor.ebusd_boiler_lwt_temp',
+      return_temp_entity: 'sensor.ebusd_boiler_ewt_temp', outdoor_temp_entity: 'sensor.ebusd_boiler_ext_temp',
+      pressure_entity: 'sensor.ebusd_boiler_boiler_pressure', offset_entity: 'number.heating_ebusd_boiler_z1_heat_offset_set',
+      computed_setpoint_entity: 'sensor.heating_ebusd_boiler_ch_flow_setpoint', dhw_setpoint_entity: 'number.dhw_setpoint',
+      ch_setpoint_entity: 'number.ebusd_boiler_z1_heat_setpoint_set', thermoreg_entity: 'switch.heating_ebusd_boiler_thermoregulation_switch',
+      slope_entity: 'number.heating_ebusd_boiler_z1_heat_slope_set', slope_display_entity: 'sensor.ebusd_boiler_z1_heat_slope', slope_step: 0.1,
+      connection_entity: 'sensor.nextcloudpi_status', flame_glow: true, offset_label: 'OFFSET TERMO',
+      dhw_consumption_entity: 'sensor.gaz_acm_azi', ch_consumption_entity: 'sensor.gaz_incalzire_azi', consumption_decimals: 2,
+      dhw_min: 38, dhw_max: 50, dhw_step: 2, ch_min: 38, ch_max: 50, ch_step: 2,
     },
     panel: {
       type: 'custom:energy-flow-card', title: 'Home Energy', show_unmeasured: true,
@@ -462,6 +461,7 @@ class Apartment3DCardEditor extends HTMLElement {
     };
     ['weather_entity', 'outdoor_temp', 'power', 'energy'].forEach((k) => { data[k] = c[k] != null ? c[k] : d[k]; });
     Object.keys(A3D_GROUP_KEYS).forEach((g) => { data[g] = Object.assign({}, d[g], c[g]); });
+    ['popups', 'climate_cards'].forEach((g) => { data[g] = Object.assign({}, d[g], c[g]); });
     return data;
   }
 
@@ -510,6 +510,14 @@ class Apartment3DCardEditor extends HTMLElement {
         { name: 'north_offset', label: 'Orientare față de nord (grade)', selector: { number: { min: -180, max: 180, step: 5, mode: 'slider' } } },
         { name: 'cards_width', label: 'Lățimea cardurilor de sub titlu (ex. 340px)', selector: { text: {} } },
       ] },
+      grp('popups', 'Carduri deschise la atingere', 'mdi:card-multiple-outline', [
+        { name: 'boiler', label: 'Centrala (ex. ebusd-clasone-card)', selector: { object: {} } },
+        { name: 'panel', label: 'Tabloul electric (ex. energy-flow-card)', selector: { object: {} } },
+        { name: 'rack', label: 'Rack-ul (ex. homelab-stats-card)', selector: { object: {} } },
+      ]),
+      grp('climate_cards', 'Carduri pentru calorifere și AC', 'mdi:thermostat',
+        [['rad_living', 'Calorifer living'], ['rad_bed1', 'Calorifer dormitor 1'], ['rad_bed2', 'Calorifer dormitor 2'], ['ac_living', 'AC living'], ['ac_bed2', 'AC dormitor 2']]
+          .map(([k, label]) => ({ name: k, label, selector: { object: {} } }))),
       grp('boiler', 'Centrala (chip)', 'mdi:fire',
         [{ name: 'flow', label: 'Temperatura turului', selector: ent(['sensor']) },
          { name: 'flame', label: 'Flacără activă', selector: ent(['binary_sensor']) },
@@ -522,7 +530,7 @@ class Apartment3DCardEditor extends HTMLElement {
     if (!this._form) {
       const note = document.createElement('p');
       note.style.cssText = 'margin:0 0 12px;color:var(--secondary-text-color);font-size:13px;line-height:1.45';
-      note.textContent = 'Lasă gol un câmp ca obiectul să apară „în lucru”. Cardurile de sub titlu (ex. un card de termostat) se adaugă din editorul de cod, la cheia cards:.';
+      note.textContent = 'Lasă gol un câmp ca obiectul să apară „în lucru”. Cardurile care se deschid la atingere le poți lipi direct, în YAML, la „Carduri deschise la atingere”. Cardurile de sub titlu se adaugă din editorul de cod, la cheia cards:.';
       this._form = document.createElement('ha-form');
       this._form.computeLabel = (s) => s.label || s.name;
       this._form.addEventListener('value-changed', (e) => this._changed(e.detail.value));
@@ -542,6 +550,14 @@ class Apartment3DCardEditor extends HTMLElement {
       const src = v[g] || {}, out = {};
       new Set([...keys, ...Object.keys(src)]).forEach((k) => { out[k] = src[k] || ''; });
       cfg[g] = out;
+    });
+    ['popups', 'climate_cards'].forEach((g) => {
+      const src = v[g] || {}, out = {};
+      Object.keys(src).forEach((k) => {
+        const card = src[k];
+        if (card && typeof card === 'object' && JSON.stringify(card) !== JSON.stringify((A3D_DEFAULTS[g] || {})[k])) out[k] = card;
+      });
+      if (Object.keys(out).length) cfg[g] = out; else delete cfg[g];
     });
     if (v.hide_chips && v.hide_chips.length) cfg.hide_chips = v.hide_chips; else delete cfg.hide_chips;
     const chips = (v.chips || []).filter((c) => c && c.entity).map((c) => {

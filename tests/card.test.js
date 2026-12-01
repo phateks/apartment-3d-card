@@ -52,3 +52,9 @@ setTimeout(async()=>{
   a.strictEqual(opened.entity,'climate.bedroom_ac');a.strictEqual(opened.switches.length,3);
   console.log('climate tests OK');
 },400);
+setTimeout(()=>{const a=require('assert');
+ const ed=w.document.createElement('apartment-3d-card-editor');let out;ed.addEventListener('config-changed',e=>out=e.detail.config);ed.setConfig({type:'x'});ed.hass={states:{}};
+ const d=ed._data();a.strictEqual(d.popups.boiler.offset_entity,'number.heating_ebusd_boiler_z1_heat_offset_set');
+ ed._changed(d);a.ok(!out.popups,'unchanged defaults not written');
+ d.popups.rack={type:'custom:homelab-stats-card',entity:'sensor.x'};ed._changed(d);a.deepStrictEqual(Object.keys(out.popups),['rack']);
+ console.log('popup editor tests OK')},600);
