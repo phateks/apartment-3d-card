@@ -91,7 +91,7 @@ class Apartment3DCard extends HTMLElement {
       root.innerHTML = `
         <style>
           :host{display:block;height:100%}
-          ha-card{overflow:hidden;position:relative;height:var(--a3d-h);min-height:var(--a3d-min,320px);background:#14171c}
+          ha-card{display:block;overflow:hidden;position:relative;height:var(--a3d-h);min-height:var(--a3d-min,320px);background:#14171c}
           .xtra{position:absolute;z-index:1;display:none;flex-direction:column;gap:10px;pointer-events:none;max-width:calc(100% - 40px)}
           .xtra.show{display:flex}
           .xchips{display:flex;flex-wrap:wrap;gap:6px;max-width:760px}
@@ -106,9 +106,11 @@ class Apartment3DCard extends HTMLElement {
           .xcards>*{pointer-events:auto}
           iframe{border:0;width:100%;height:100%;display:block;background:transparent}
           .pop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(12,15,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:2;animation:a3dIn .2s ease-out}
-          .box{position:relative;width:min(620px,100%);max-height:100%;overflow:auto;border-radius:var(--ha-card-border-radius,16px)}
-          .x{position:absolute;top:8px;right:8px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:44px;cursor:pointer}
-          .x:focus-visible{outline:2px solid #f2a93b}
+          .box{position:relative;width:min(620px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px}
+          .box>:not(.x){overflow:auto;border-radius:var(--ha-card-border-radius,16px);min-height:0}
+          .x{align-self:flex-end;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(32,37,45,.85);color:#fff;font-size:22px;line-height:42px;cursor:pointer;padding:0}
+          .x:hover{background:rgba(52,58,68,.95)}
+          .x:focus-visible{outline:2px solid rgba(255,255,255,.45);outline-offset:2px}
           @keyframes a3dIn{from{opacity:0}to{opacity:1}}
           @media (prefers-reduced-motion:reduce){.pop{animation:none}}
         </style>
