@@ -2,6 +2,10 @@
 
 Add a `## vX.Y.Z` section here before running the Release workflow; it becomes the release notes.
 
+## v1.7.4
+- Room temperature and humidity are shown on wall-mounted displays that are part of the model (above the bedroom windows, under the living AC, in the bathroom and in the hall) instead of floating labels.
+- An open window shows as a red "GEAM DESCHIS" band on that room's display (the glass still turns reddish).
+
 ## v1.7.3
 - Boiler popup now uses the same ebusd-clasone-card config as the Dacia dashboard (offset control, slope, connection status were missing or pointed at an old entity).
 - Editor: new "Carduri deschise la atingere" and "Carduri pentru calorifere și AC" sections, where each popup card config can be pasted as YAML; only cards that differ from the defaults are saved.
