@@ -9,6 +9,7 @@ const A3D_BASE = (() => {
 // id-urile dispozitivelor din model
 const A3D_DEVICES = ['living', 'ambient', 'kitchen', 'dining', 'counter', 'hall', 'bath', 'bed1', 'desk', 'bed2', 'bedside', 'fan', 'tv_living', 'tv_bed2'];
 const A3D_ROOMS = ['living', 'hall', 'bed1', 'bed2', 'bath'];
+const A3D_CLIM_IDS = ['rad_living', 'rad_bed1', 'rad_bed2', 'ac_living', 'ac_bed2'];
 
 // Valori implicite pentru apartamentul tău: un YAML gol (sau doar `type`) e suficient.
 const A3D_DEFAULTS = {
@@ -22,6 +23,18 @@ const A3D_DEFAULTS = {
   temperatures: { living: 'sensor.livingroom_thermo_temperature', hall: 'sensor.hallway_thermo_temperature', bed1: 'sensor.evi_thermo_temperature', bed2: 'sensor.dorm_thermo_temperature' },
   humidity: { living: 'sensor.livingroom_thermo_humidity', hall: 'sensor.hallway_thermo_humidity', bed1: 'sensor.evi_thermo_humidity', bed2: 'sensor.dorm_thermo_humidity' },
   windows: { bed1: 'binary_sensor.evi_window_contact', bed2: 'binary_sensor.dorm_window_contact' },
+  // calorifere (roșu când încălzesc) și AC-uri (albastru când merg); atingerea deschide cardul din climate_cards
+  climate: {
+    rad_living: 'climate.living_thermostat', rad_bed1: 'climate.evi_radiator', rad_bed2: 'climate.bedroom_radiator',
+    ac_living: 'climate.living_ac', ac_bed2: 'climate.bedroom_ac',
+  },
+  climate_cards: {
+    rad_living: { type: 'custom:thermostat-card', entity: 'climate.living_thermostat', name: 'Living Thermostat', humidity_entity: 'sensor.livingroom_thermo_humidity', switches: [{ type: 'power' }] },
+    rad_bed1: { type: 'custom:thermostat-card', entity: 'climate.evi_radiator' },
+    rad_bed2: { type: 'custom:thermostat-card', entity: 'climate.bedroom_radiator', humidity_entity: 'sensor.dorm_thermo_humidity' },
+    ac_living: { type: 'custom:thermostat-card', entity: 'climate.living_ac', humidity_entity: 'sensor.livingroom_thermo_humidity', switches: [{ type: 'power' }, { entity: 'switch.living_ac_fresh_air', icon: 'mdi:pine-tree-variant-outline' }, { entity: 'switch.living_ac_health_mode', icon: 'mdi:cards-heart-outline' }] },
+    ac_bed2: { type: 'custom:thermostat-card', entity: 'climate.bedroom_ac', humidity_entity: 'sensor.dorm_thermo_humidity', switches: [{ type: 'power' }, { entity: 'switch.bedroom_ac_fresh_air', icon: 'mdi:pine-tree-variant-outline' }, { entity: 'switch.bedroom_ac_health_mode', icon: 'mdi:cards-heart-outline' }] },
+  },
   weather_entity: 'weather.forecast_home',
   outdoor_temp: 'sensor.ebusd_boiler_ext_temp',
   power: 'sensor.instant_power_consumption_1',
@@ -69,6 +82,8 @@ class Apartment3DCard extends HTMLElement {
       windows: Object.assign({}, d.windows, c.windows),
       boiler: Object.assign({}, d.boiler, c.boiler),
       wake: Object.assign({}, d.wake, c.wake),
+      climate: Object.assign({}, d.climate, c.climate),
+      climate_cards: Object.assign({}, d.climate_cards, c.climate_cards),
       popups: Object.assign({}, d.popups, c.popups),
     });
     if (!this.shadowRoot) {
@@ -244,6 +259,20 @@ class Apartment3DCard extends HTMLElement {
     return { on, level, dimmable, avail: true, pending: false };
   }
 
+  // calorifer: „on” = încălzește acum; AC: „on” = pornit (orice mod în afară de off)
+  _climate(id) {
+    const ent = (this._config.climate || {})[id];
+    if (!ent) return { pending: true, on: false };
+    const s = this._hass.states[ent];
+    if (!s || s.state === 'unavailable' || s.state === 'unknown') return { pending: false, avail: false, on: false };
+    const a = s.attributes, act = a.hvac_action;
+    let on;
+    if (id.startsWith('ac_')) on = s.state !== 'off' && act !== 'off';
+    else if (act != null) on = act === 'heating' || act === 'preheating';
+    else on = s.state !== 'off' && a.current_temperature != null && a.temperature != null && a.current_temperature < a.temperature;
+    return { pending: false, avail: true, on };
+  }
+
   _state() {
     const c = this._config, h = this._hass;
     const devices = {};
@@ -270,7 +299,9 @@ class Apartment3DCard extends HTMLElement {
     let out = this._num(c.outdoor_temp);
     if (out == null && wS && wS.attributes.temperature != null) out = wS.attributes.temperature;
     const info = { out, weather: wS ? c.weather_entity : null, power_w: this._num(c.power), energy: this._num(c.energy), flow: boiler.flow, flame: boiler.flame, power: boiler.power };
-    return { devices, temps, windows, boiler, env, info, title: c.title != null ? c.title : null, hide: c.hide_chips || [] };
+    const clim = {};
+    A3D_CLIM_IDS.forEach((id) => { clim[id] = this._climate(id); });
+    return { devices, temps, windows, boiler, env, info, clim, title: c.title != null ? c.title : null, hide: c.hide_chips || [] };
   }
 
   _push(force) {
@@ -282,8 +313,8 @@ class Apartment3DCard extends HTMLElement {
     this._frame.contentWindow.postMessage(Object.assign({ src: 'a3d-host', type: 'state' }, st), window.location.origin);
   }
 
-  async _openPopup(id) {
-    const cfg = (this._config.popups || {})[id];
+  async _openPopup(id, cfgIn) {
+    const cfg = cfgIn || (this._config.popups || {})[id];
     if (!cfg || !this._hass) return;
     this._closePopup();
     const helpers = await window.loadCardHelpers();
@@ -326,6 +357,17 @@ class Apartment3DCard extends HTMLElement {
     if (!d || d.src !== 'a3d-scene') return;
     if (d.type === 'ready') { this._ready = true; this._push(true); return; }
     if (d.type === 'popup') { this._openPopup(d.id); return; }
+    if (d.type === 'climate') {
+      const ent = (this._config.climate || {})[d.id];
+      if (!ent) return;
+      const cfg = (this._config.climate_cards || {})[d.id];
+      const card = cfg && cfg.entity === ent ? cfg : Object.assign({ type: 'custom:thermostat-card' }, cfg && cfg.entity == null ? cfg : {}, { entity: ent });
+      const tag = (card.type || '').replace(/^custom:/, '');
+      if (card.type && card.type.startsWith('custom:') && !customElements.get(tag)) {
+        this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: ent } }));
+      } else this._openPopup(d.id, card);
+      return;
+    }
     if (d.type === 'hdr') {
       this._xtra.style.left = `${d.left}px`;
       this._xtra.style.top = `${d.top + 8}px`;
@@ -398,6 +440,7 @@ const A3D_GROUP_KEYS = {
   humidity: Object.keys(A3D_ROOM_NAMES),
   windows: ['bed1', 'bed2'],
   wake: ['tv_living', 'tv_bed2'],
+  climate: A3D_CLIM_IDS,
   boiler: ['flow', 'flame', 'power'],
 };
 const A3D_TOP_ENTS = ['weather_entity', 'outdoor_temp', 'power', 'energy', 'sun_entity'];
@@ -435,6 +478,9 @@ class Apartment3DCardEditor extends HTMLElement {
         Object.entries(A3D_ROOM_NAMES).map(([k, n]) => ({ name: k, label: n, selector: ent(['sensor']) }))),
       grp('windows', 'Senzori de fereastră', 'mdi:window-open-variant',
         A3D_GROUP_KEYS.windows.map((k) => ({ name: k, label: A3D_ROOM_NAMES[k], selector: ent(['binary_sensor']) }))),
+      grp('climate', 'Calorifere și AC', 'mdi:radiator',
+        [['rad_living', 'Calorifer living (sub centrală)'], ['rad_bed1', 'Calorifer dormitor 1'], ['rad_bed2', 'Calorifer dormitor 2'], ['ac_living', 'AC living'], ['ac_bed2', 'AC dormitor 2']]
+          .map(([k, label]) => ({ name: k, label, selector: ent(['climate']) }))),
       grp('wake', 'Pornire TV (Wake-on-LAN)', 'mdi:television',
         [{ name: 'tv_living', label: 'TV living', selector: ent(['button', 'script', 'switch']) },
          { name: 'tv_bed2', label: 'TV dormitor 2', selector: ent(['button', 'script', 'switch']) }]),

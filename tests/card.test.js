@@ -36,3 +36,19 @@ setTimeout(()=>{
   a.strictEqual(card.style.getPropertyValue('--a3d-h'),'100%','grid layout fills cell');
   console.log('card tests OK');
 },200);
+setTimeout(async()=>{
+  const a=require('assert');
+  const c2=w.document.createElement('apartment-3d-card');w.document.body.appendChild(c2);c2.setConfig({});
+  c2.hass={states:{
+    'climate.living_thermostat':{state:'heat',attributes:{hvac_action:'heating'}},
+    'climate.evi_radiator':{state:'heat',attributes:{hvac_action:'idle'}},
+    'climate.bedroom_radiator':{state:'heat',attributes:{current_temperature:19,temperature:21}},
+    'climate.living_ac':{state:'cool',attributes:{hvac_action:'cooling'}},
+    'climate.bedroom_ac':{state:'off',attributes:{}}},callService(){},formatEntityState:s=>s.state};
+  const cl=c2._state().clim;
+  a.deepStrictEqual([cl.rad_living.on,cl.rad_bed1.on,cl.rad_bed2.on,cl.ac_living.on,cl.ac_bed2.on],[true,false,true,true,false]);
+  let opened=null;c2._openPopup=(id,cfg)=>{opened=cfg};w.customElements.define('thermostat-card',class extends w.HTMLElement{});
+  c2._onMsg({source:c2._frame.contentWindow,origin:'http://ha.local',data:{src:'a3d-scene',type:'climate',id:'ac_bed2'}});
+  a.strictEqual(opened.entity,'climate.bedroom_ac');a.strictEqual(opened.switches.length,3);
+  console.log('climate tests OK');
+},400);

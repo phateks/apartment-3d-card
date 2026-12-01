@@ -2,6 +2,12 @@
 
 Add a `## vX.Y.Z` section here before running the Release workflow; it becomes the release notes.
 
+## v1.7.0
+- Radiators under the boiler and under the bedroom windows: they turn a soft brick red while the room is calling for heat (visible by day and by night, without lighting the floor).
+- Air conditioners on the living ambient-light wall and above the bed in bedroom 2: a light blue tint and a glowing vent while running.
+- Tapping a radiator or AC opens its thermostat card (`climate_cards`, defaults taken from the Dacia dashboard); falls back to the more-info dialog if `thermostat-card` isn't installed.
+- Editor: new "Calorifere și AC" section to pick the climate entity for each one.
+
 ## v1.6.0
 - Visual editor: assign every light, fan and TV, room temperature/humidity, window sensors, Wake-on-LAN buttons and header sensors from a form.
 - Your own chips under the title (entity, icon, label, tap: details / toggle / navigate / none); built-in chips can be hidden one by one.

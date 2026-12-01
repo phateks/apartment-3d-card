@@ -275,6 +275,22 @@ reg('xW',B(bxi-.335,bzc-.08,bxi-.33,bzc+.08,1.5,.07,darkGlassM,{cast:false}),1.5
 [-.12,-.04,.04,.12].forEach(d=>reg('xW',Cy(bxi-.1,bzc+d,.95,.013,.4,pipeM),.95,1.35));
 const boilerPos=P(bxi-.2,2.4,bzc);
 
+/* ---------- Calorifere și aer condiționat ---------- */
+const CLIM={};
+const RAD_C=[lin('#f3f2ef'),lin('#e39478')],RAD_E=lin('#a8503a'),AC_C=[lin('#f5f6f7'),lin('#d6e7f6')],AC_E=lin('#62b0ee'),VENT_C=lin('#8e979f');
+function radiator(id,name,a,len){const y0=.14,h=.56,x2=W-T/2,x1=x2-.08,z1=a-len/2,z2=a+len/2,m=M({c:'#f3f2ef',r:.38});
+ B(x1,z1,x2-.02,z2,y0,h,m);const n=Math.floor((len-.02)/.055);
+ for(let i=0;i<n;i++){const zz=z1+.02+i*.055;B(x1-.014,zz,x1,zz+.034,y0+.025,h-.05,m,{cast:false})}
+ B(x1+.005,z1+.01,x2-.025,z2-.01,y0+h,.003,M({c:'#c9c6c0',r:.6}),{cast:false});
+ Cy(x1+.03,z2+.05,y0-.02,.018,.12,M({c:'#e9e7e3',r:.3,m:.3}));Cy(x1+.03,z2+.05,y0+.1,.028,.06,M({c:'#e9e7e3',r:.3}));
+ CLIM[id]={id,name,kind:'heat',mats:[m],on:false,cur:0,tgt:0,pending:true,box:[(x1+x2)/2,y0+h/2,a,.22,h+.1,len+.1]}}
+function aircon(id,name,side,x,z,y0){const w=.86,h=.29,d=.21,m=M({c:'#f5f6f7',r:.3}),v=M({c:'#8e979f',r:.5,e:'#000000'});
+ const out=[];if(side==='z0'){out.push(B(x-w/2,z,x+w/2,z+d,y0,h,m),B(x-w/2+.05,z+d,x+w/2-.05,z+d+.004,y0+.035,.035,v,{cast:false}),B(x-w/2+.02,z+d-.01,x+w/2-.02,z+d+.002,y0+h-.05,.012,M({c:'#e4e6e8',r:.4}),{cast:false}))}
+ else{out.push(B(x-w/2,z-d,x+w/2,z,y0,h,m),B(x-w/2+.05,z-d-.004,x+w/2-.05,z-d,y0+.035,.035,v,{cast:false}),B(x-w/2+.02,z-d-.002,x+w/2-.02,z-d+.01,y0+h-.05,.012,M({c:'#e4e6e8',r:.4}),{cast:false}))}
+ out.forEach(o=>reg(side,o,y0,y0+h));
+ CLIM[id]={id,name,kind:'ac',side,mats:[m],vent:v,on:false,cur:0,tgt:0,pending:true,box:[x,y0+h/2,side==='z0'?z+d/2:z-d/2,w+.1,h+.12,d+.14]}}
+radiator('rad_living','Calorifer living',bzc,1.0);
+
 /* ---------- Hol ---------- */
 const wmz2=zB-T/2-.15,wmz1=wmz2-.6;
 B(T/2,wmz1,T/2+.6,wmz2,0,.85,ceramicM);B(T/2+.02,wmz1+.02,T/2+.58,wmz2-.02,.85,.012,frontM);
@@ -338,6 +354,9 @@ const zt2=zD+T/2;B(cx2-.8,zt2,cx2+.8,zt2+.42,.08,.42,walnutM);B(cx2-.77,zt2+.38,
 dev('tv_bed2','TV dormitor','tv',[[cx2,1.25,zt2+.12,.9,3.2,{dir:[0,-.25,1],angle:1.0,shadow:false,gs:.01}]],[cx2,1.7,zt2+.1],'#9db6ff');const tvB2M=M({c:'#0d0f12',r:.12,e:'#4d6aa6'});ROOMS.tv_bed2.mats.push(tvB2M);
 B(cx2-.48,zt2+.03,cx2+.48,zt2+.07,1.0,.56,blackM);B(cx2-.47,zt2+.07,cx2+.47,zt2+.072,1.01,.53,tvB2M,{cast:false});
 
+radiator('rad_bed1','Calorifer dormitor 1',w1c,1.0);radiator('rad_bed2','Calorifer dormitor 2',w2c,1.0);
+aircon('ac_living','AC living','z0',W/2,T/2,2.1);aircon('ac_bed2','AC dormitor 2','zL',cx2,L-T/2,1.95);
+
 /* ---------- Tablou electric (peretele de la intrare, spre hol) + petice de perete ---------- */
 const pz=(ENT+.9+LIV)/2;
 B(T/2,pz-.32,T/2+.02,pz+.32,HI,.95,wallMats,{cast:false});
@@ -352,6 +371,7 @@ function proxy(o,geo,pos){const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial
 const sph=r=>new THREE.SphereGeometry(r,12,8);
 LAMPS.forEach(([id,x,z])=>proxy({dev:id},new THREE.CylinderGeometry(.32,.32,.3,12),P(x,2.4,z)));
 proxy({dev:'fan'},new THREE.CylinderGeometry(.4,.4,.2,16),P(cx2,2.34,fz));
+Object.values(CLIM).forEach(c=>{const[x,y,z,sx,sy,sz]=c.box;proxy(c.kind==='ac'?{clim:c.id,need:c.side}:{clim:c.id},new THREE.BoxGeometry(sx,sy,sz),P(x,y,z))});
 proxy({dev:'desk'},sph(.3),P(dx1+.15,1.05,rz1+.15));
 proxy({dev:'bedside'},sph(.3),P(q1-.295,.72,e2-.21));proxy({dev:'bedside'},sph(.3),P(q2+.295,.72,e2-.21));
 proxy({dev:'dining'},sph(.34),P(tx,1.5,tz));
@@ -373,6 +393,10 @@ function applyLight(){
  fanSpeed=f?(.03+.12*(ROOMS.fan.level==null?.6:ROOMS.fan.level)):0;
  renderChips();
  if(sheet.classList.contains('open'))renderSheet()}
+function stepClim(){Object.values(CLIM).forEach(c=>{c.tgt=c.on&&c.avail!==false?1:0;const live=c.tgt!==c.cur||c.nfSeen!==nf;if(!live)return;c.nfSeen=nf;
+ c.cur+=(c.tgt-c.cur)*(reduce?1:.06);if(Math.abs(c.tgt-c.cur)<.003)c.cur=c.tgt;const k=c.cur,m=c.mats[0];
+ if(c.kind==='heat'){m.color.copy(RAD_C[0]).lerp(RAD_C[1],k);m.emissive.copy(RAD_E);m.emissiveIntensity=k*(.1+.06*nf)}
+ else{m.color.copy(AC_C[0]).lerp(AC_C[1],k);m.emissive.copy(AC_E);m.emissiveIntensity=k*(.03+.05*nf);c.vent.color.copy(VENT_C).lerp(AC_E,k);c.vent.emissive.copy(AC_E);c.vent.emissiveIntensity=k*(.5+.9*nf)}})}
 function stepLights(){Object.values(ROOMS).forEach(r=>{if(Math.abs(r.tgt-r.cur)<.002&&r.done)return;R.shadowMap.needsUpdate=true;r.cur+=(r.tgt-r.cur)*(reduce?1:.14);r.done=Math.abs(r.tgt-r.cur)<.002;const c=r.cur;
   r.pls.forEach(pl=>{pl.intensity=c*pl.userData.max*(.35+.65*nf);const u=pl.userData;if(u.pool)u.pool.material.opacity=c*(.14+.36*nf);if(u.glow)u.glow.material.opacity=c*(.3+.55*nf)});
   r.mats.forEach(m=>m.emissiveIntensity=c*(1+1.4*nf))})}
@@ -484,6 +508,7 @@ const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 function pick(cx,cy){const rc=R.domElement.getBoundingClientRect();ndc.set((cx-rc.left)/rc.width*2-1,-((cy-rc.top)/rc.height)*2+1);ray.setFromCamera(ndc,cam);
  for(const h of ray.intersectObjects(S.children,true)){const o=h.object,u=o.userData;
   if(u.need&&EXTH[u.need]!==HE)continue;
+  if(u.clim)return{clim:u.clim};
   if(u.dev||u.pop)return{dev:u.dev,pop:u.pop};
   if(u.fx||o.isSprite||!o.visible||(o.material&&o.material.opacity===0))continue;
   const px=h.point.x+W/2,pz=h.point.z+L/2;let z;
@@ -498,15 +523,19 @@ function toast(t){toastEl.textContent=t;toastEl.classList.add('show');clearTimeo
 const stateWord=r=>r.kind==='light'?(r.on?'aprinsă':'stinsă'):(r.on?'pornit':'oprit');
 function toggle(r){if(r.pending){toast(r.name+' · în lucru');return}if(r.avail===false){toast(r.name+' · indisponibil');return}
  r.on=!r.on;if(r.on&&r.level===0)r.level=null;markDirty();applyLight();if(hostSeen)send({type:'toggle',id:r.id});toast(r.name+' · '+stateWord(r))}
+function openClim(id){const c=CLIM[id];if(!c)return;
+ const st=c.pending?'neconfigurat':c.avail===false?'indisponibil':c.kind==='heat'?(c.on?'încălzește':'în repaus'):(c.on?'pornit':'oprit');
+ if(hostSeen&&!c.pending){send({type:'climate',id});return}toast(c.name+' · '+st)}
 function tapZone(z){const zz=ZONES[z],r=zz.devs.map(id=>ROOMS[id]).find(d=>!d.pending&&d.kind==='light');
  if(!r){toast(zz.n+' · lumina e în lucru');return}toggle(r)}
 // gesturi: atingere = comută, apăsare lungă = panoul camerei
 let pd=null;
 R.domElement.addEventListener('pointerdown',e=>{if(!e.isPrimary)return;pd={x:e.clientX,y:e.clientY,t:performance.now(),long:false};
- pd.timer=setTimeout(()=>{if(!pd)return;const h=pick(pd.x,pd.y);if(!h)return;pd.long=true;if(h.dev&&ROOMS[h.dev].kind==='tv'&&hostSeen&&!ROOMS[h.dev].pending){send({type:'more-info',id:h.dev});return}const z=h.zone||(h.dev&&zoneOf(h.dev));if(z)openSheet(z)},480)});
+ pd.timer=setTimeout(()=>{if(!pd)return;const h=pick(pd.x,pd.y);if(!h)return;pd.long=true;if(h.clim){openClim(h.clim);return}if(h.dev&&ROOMS[h.dev].kind==='tv'&&hostSeen&&!ROOMS[h.dev].pending){send({type:'more-info',id:h.dev});return}const z=h.zone||(h.dev&&zoneOf(h.dev));if(z)openSheet(z)},480)});
 addEventListener('pointermove',e=>{if(pd&&Math.hypot(e.clientX-pd.x,e.clientY-pd.y)>8){clearTimeout(pd.timer);pd=null}});
 addEventListener('pointerup',e=>{if(!pd)return;clearTimeout(pd.timer);const q=pd;pd=null;if(q.long||performance.now()-q.t>450)return;
  const h=pick(q.x,q.y);if(!h)return;
+ if(h.clim){openClim(h.clim);return}
  if(h.pop){hostSeen?send({type:'popup',id:h.pop}):toast(h.pop==='boiler'?'Centrală termică':'Tablou electric');return}
  if(h.dev)toggle(ROOMS[h.dev]);else if(h.zone)tapZone(h.zone)});
 R.domElement.addEventListener('contextmenu',e=>e.preventDefault());
@@ -543,7 +572,8 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
  Object.entries(TEMPS).forEach(([k,el])=>{const t=tempTxt(k);el.style.display=t?'':'none';el.textContent=t});
  Object.entries(WINS).forEach(([k,el])=>{const o=!!(d.windows||{})[k];el.style.display=o?'':'none';el.textContent='Fereastră deschisă';winG[k].color=lin(o?'#ff9a7a':'#b8d3e3');winG[k].opacity=o?.45:.22});
  if(d.title!=null)document.getElementById('ttl').textContent=d.title;
- HIDE=Array.isArray(d.hide)?d.hide:[];hdrKey='';
+ HIDE=Array.isArray(d.hide)?d.hide:[];
+ Object.entries(d.clim||{}).forEach(([id,v])=>{if(CLIM[id])Object.assign(CLIM[id],v)});hdrKey='';
  INFO=d.info||{};
  if(d.env){Object.assign(ENV,d.env);applyEnv()}
  markDirty();applyLight()});
@@ -557,7 +587,7 @@ addEventListener('resize',resize);resize();
 go(VIEWS[0],true);applyEnv();applyLight();
 (function loop(now){requestAnimationFrame(loop);
  if(anim){const k=Math.min(1,(now-anim.s)/1000),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;cam.position.lerpVectors(anim.p0,anim.p1,e);ctl.target.lerpVectors(anim.q0,anim.q1,e);if(k>=1)anim=null}
- if(fanSpeed&&!reduce)fanG.rotation.y-=fanSpeed;stepLights();stepPrec();ctl.update();updWalls();placeLabels();R.render(S,cam)})(performance.now());
+ if(fanSpeed&&!reduce)fanG.rotation.y-=fanSpeed;stepLights();stepClim();stepPrec();ctl.update();updWalls();placeLabels();R.render(S,cam)})(performance.now());
 }
 }
 </script>
