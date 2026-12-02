@@ -615,7 +615,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 /* ---------- Legătura cu Home Assistant (cardul gazdă) ---------- */
 const embedded=window.parent!==window;let hostSeen=false;
 const send=m=>{if(embedded)parent.postMessage(Object.assign({src:'a3d-scene'},m),location.origin)};
-addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.src!=='a3d-host')return;if(d.type==='toast'){toast(d.text);return}if(d.type!=='state')return;hostSeen=true;
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data;if(!d||d.src!=='a3d-host')return;if(d.type==='toast'){toast(d.text);return}if(d.type==='sheet'){openSheet(d.id);return}if(d.type!=='state')return;hostSeen=true;
  Object.entries(d.devices||{}).forEach(([id,v])=>{const r=ROOMS[id];if(r)Object.assign(r,v)});
  lastTemps=d.temps||{};
  Object.keys(DISP).forEach(k=>drawDisp(k,lastTemps[k],!!(d.windows||{})[k]));

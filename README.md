@@ -6,7 +6,8 @@ A Home Assistant Lovelace card that shows a realistic 3D model of the apartment 
 - **Long-press** an object to open the room panel, with dimming and every device in the room. Long-press a TV to open its more-info dialog.
 - **Tap the boiler** to open the EBusD-ClasONE card. **Tap the electrical panel** to open the Energy-Flow card.
 - **The light follows the real sun position and weather**: shadows move during the day, clouds soften the light and rain or snow falls outside.
-- **Status chips under the title**: weather, indoor average, lights on, boiler and power. You can add your own chips and full cards below them.
+- **Status chips under the title**, in rows of up to three: indoor average, lights on, boiler and power, plus your own chips, each opening its entity, a card of your choice, or toggling something. Full cards can go below them.
+- **Weather panel** in the top-right corner: current weather and today's high/low.
 - **Each room** shows its temperature and humidity, plus a warning when a window is open.
 
 The scene runs in a same-origin iframe (`scene.html`, three.js r128). The card passes it the states and carries out the commands it sends back.
@@ -43,8 +44,8 @@ Use the visual editor, or YAML. Every key is optional; see [`docs/config-example
 | `weather_entity`, `outdoor_temp`, `power`, `energy`, `sun_entity` | Sensors for the status chips and the sky |
 | `boiler` | `flow`, `flame` and `power` sensors for the boiler chip |
 | `north_offset` | Rotates the sun around the model, in degrees |
-| `hide_chips` | Built-in chips to hide: `weather`, `indoor`, `lights`, `boiler`, `power` |
-| `chips` | Your own chips. Each one takes `entity`, plus optional `name`, `icon`, `tap_action` (`more-info`, `toggle`, `navigate` or `none`) and `navigation_path`. |
+| `chip_rows` | Chips under the title, in rows of at most 3. A row is a list; each item is a built-in (`indoor`, `lights`, `boiler`, `power`) or your own chip: `entity` (the value shown), optional `name`, `icon`, and `tap`: `entity` (more-info, optionally of `tap_entity`), `card` (opens `card`, any Lovelace card config), `toggle`, `navigate` (`navigation_path`) or `none`. Older `chips` / `hide_chips` configs still work and are converted by the editor. |
+| `weather_panel` | `false` hides the weather panel in the top-right corner (current weather, today's high/low, humidity, wind and precipitation from `weather_entity`; collapses to a pill on narrow cards) |
 | `cards`, `cards_width` | Lovelace cards placed under the chips |
 | `popups.boiler`, `popups.panel` | Card configs opened by the boiler and the electrical panel |
 

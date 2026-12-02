@@ -2,6 +2,12 @@
 
 Add a `## vX.Y.Z` section here before running the Release workflow; it becomes the release notes.
 
+## v1.8.0
+- Chips under the title are arranged in rows of at most three (`chip_rows`). The editor has a "Chip-uri de sub titlu" section: add rows, add, move and remove chips, and put the built-in chips (indoor, lights, boiler, power) wherever you want.
+- Each chip of your own chooses what a tap does: open the entity (or another one), open a card you paste as YAML, toggle, go to another page, or nothing. The card box only appears when "Card" is selected.
+- Weather moved to a panel in the top-right corner: current conditions, feels-like, today's high/low, humidity, wind and precipitation, kept compact (no multi-day forecast) on an almost transparent background. On narrow cards it collapses to a pill that opens the panel. `weather_panel: false` hides it.
+- Older `chips` / `hide_chips` configs keep working and are converted to rows by the editor.
+
 ## v1.7.4
 - Room temperature and humidity are shown on wall-mounted displays that are part of the model (above the bedroom windows, under the living AC, in the bathroom and in the hall) instead of floating labels.
 - An open window shows as a red "GEAM DESCHIS" band on that room's display (the glass still turns reddish).
